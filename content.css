@@ -1,0 +1,309 @@
+/* Curious Dictionary v2 — content.css
+   All class names are prefixed curious-* or cd-* / co-* to avoid clashing with any website. */
+
+/* ── Floating button (bottom-right) ────────────────────────────── */
+.curious-float-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2147483645;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #1c1b18;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+}
+
+.curious-float-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.36);
+}
+
+.curious-float-btn:active {
+  transform: scale(0.96);
+}
+
+/* ── Search overlay (top-center card) ──────────────────────────── */
+.curious-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2147483646;
+  display: flex;
+  justify-content: center;
+  padding-top: 18px;
+  pointer-events: none;
+}
+
+.curious-overlay .co-card {
+  pointer-events: all;
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  background: #fdfcf9;
+  border: 1px solid #e3e0db;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+  animation: co-drop 0.18s ease;
+}
+
+@keyframes co-drop {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.curious-overlay .co-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #ece8e1;
+}
+
+.curious-overlay .co-book-icon {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.curious-overlay .co-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  font-family: inherit;
+  color: #1c1b18;
+  caret-color: #b86a3a;
+}
+
+.curious-overlay .co-input::placeholder {
+  color: #aaa49a;
+}
+
+.curious-overlay .co-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 22px;
+  color: #aaa49a;
+  line-height: 1;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.curious-overlay .co-close:hover { color: #1c1b18; }
+
+.curious-overlay .co-results {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.curious-overlay .co-loading,
+.curious-overlay .co-empty {
+  padding: 20px 18px;
+  color: #8a847a;
+  font-size: 13px;
+  text-align: center;
+}
+
+.curious-overlay .co-empty strong { color: #1c1b18; }
+
+.curious-overlay .co-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.curious-overlay .co-suggest {
+  background: #f1ede4;
+  border: none;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  color: #1c1b18;
+}
+
+.curious-overlay .co-suggest:hover { background: #e8e2d6; }
+
+.curious-overlay .co-entry {
+  padding: 16px 18px;
+  border-bottom: 1px solid #f1ede4;
+}
+
+.curious-overlay .co-entry:last-child { border-bottom: none; }
+
+.curious-overlay .co-entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.curious-overlay .co-word {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1c1b18;
+}
+
+.curious-overlay .co-pos {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #b86a3a;
+  font-weight: 600;
+}
+
+.curious-overlay .co-phonetic {
+  font-size: 13px;
+  font-style: italic;
+  color: #8a847a;
+}
+
+.curious-overlay .co-defs {
+  margin: 0 0 8px 0;
+  padding-left: 18px;
+  color: #2a2925;
+  line-height: 1.55;
+}
+
+.curious-overlay .co-defs li { margin-bottom: 4px; }
+
+.curious-overlay .co-example {
+  font-style: italic;
+  font-size: 13px;
+  color: #6f6a62;
+  margin-bottom: 10px;
+}
+
+.curious-overlay .co-save {
+  background: #1c1b18;
+  color: #fdfcf9;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+}
+
+.curious-overlay .co-save:hover:not(:disabled) { background: #2c2b27; }
+.curious-overlay .co-save:disabled { background: #6f8a5e; cursor: default; }
+
+/* ── Inline popup (after word highlight) ───────────────────────── */
+.curious-dict-icon {
+  position: absolute;
+  z-index: 2147483646;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #e3e0db;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.1s ease;
+}
+
+.curious-dict-icon:hover { transform: scale(1.08); }
+
+.curious-dict-popup {
+  position: absolute;
+  z-index: 2147483647;
+  width: 320px;
+  max-height: 420px;
+  overflow-y: auto;
+  background: #fdfcf9;
+  color: #1c1b18;
+  border: 1px solid #e3e0db;
+  border-radius: 10px;
+  box-shadow: 0 10px 32px rgba(0,0,0,0.18);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 14px 16px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.curious-dict-popup * { box-sizing: border-box; }
+
+.curious-dict-popup .cd-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ece8e1;
+}
+
+.curious-dict-popup .cd-headline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.curious-dict-popup .cd-word { font-size: 17px; font-weight: 600; color: #1c1b18; }
+.curious-dict-popup .cd-phonetic { color: #8a847a; font-size: 13px; font-style: italic; }
+
+.curious-dict-popup .cd-audio {
+  background: none; border: none; cursor: pointer; font-size: 14px; padding: 0 2px;
+}
+
+.curious-dict-popup .cd-close {
+  background: none; border: none; cursor: pointer; font-size: 22px;
+  color: #aaa49a; line-height: 1; padding: 0 2px;
+}
+.curious-dict-popup .cd-close:hover { color: #1c1b18; }
+
+.curious-dict-popup .cd-pos {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
+  color: #b86a3a; font-weight: 600; margin-bottom: 6px;
+}
+
+.curious-dict-popup .cd-defs {
+  margin: 0; padding-left: 18px; color: #2a2925;
+}
+
+.curious-dict-popup .cd-defs li { margin-bottom: 6px; }
+
+.curious-dict-popup .cd-example {
+  margin-top: 8px; color: #6f6a62; font-style: italic; font-size: 13px;
+}
+
+.curious-dict-popup .cd-footer {
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid #ece8e1;
+}
+
+.curious-dict-popup .cd-save {
+  background: #1c1b18; color: #fdfcf9; border: none;
+  padding: 7px 14px; border-radius: 6px; cursor: pointer;
+  font-size: 13px; font-weight: 500; font-family: inherit;
+}
+.curious-dict-popup .cd-save:hover:not(:disabled) { background: #2c2b27; }
+.curious-dict-popup .cd-save:disabled { background: #6f8a5e; cursor: default; }
+
+.curious-dict-popup .cd-status {
+  padding: 12px 0; color: #6f6a62; text-align: center; font-size: 13px;
+}
+.curious-dict-popup .cd-status.cd-error { color: #b54a3b; }
