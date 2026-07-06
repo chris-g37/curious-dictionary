@@ -13,19 +13,39 @@
   let floatingBtn   = null;
   let searchOverlay = null;
   let debounceTimer = null;
+  let dragState = {
+    isDragging: false,
+    startX: 0,
+    startY: 0,
+    initialLeft: 0,
+    initialTop: 0,
+    dragDistance: 0
+  };
 
   // ── Boot ─────────────────────────────────────────────────────────
   init();
 
-  function init() {
-    injectFloatingButton();
+  async function init() {
+    await injectFloatingButton();
     document.addEventListener('mouseup',   handleTextSelection);
     document.addEventListener('mousedown', handleOutsideClick);
     document.addEventListener('keydown',   (e) => { if (e.key === 'Escape') closeAll(); });
+    chrome.runtime.onMessage.addListener((request) => {
+      if (request.action === 'openSearch') {
+        openSearchOverlay();
+      }
+    });
   }
 
   // ── Floating button (bottom-right corner) ────────────────────────
-  function injectFloatingButton() {
+  async function shouldShowFloatingIcon() {
+    const { showFloatingIcon = false } = await chrome.storage.local.get('showFloatingIcon');
+    return showFloatingIcon;
+  }
+
+  async function injectFloatingButton() {
+    const show = await shouldShowFloatingIcon();
+    if (!show) return;
     floatingBtn = document.createElement('div');
     floatingBtn.className = 'curious-float-btn';
     floatingBtn.setAttribute('aria-label', 'Curious Dictionary — click to search');
@@ -45,11 +65,92 @@
         <line x1="30.5" y1="9" x2="32.5" y2="9" stroke="#b86a3a" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
     `;
+    document.body.appendChild(floatingBtn);
+
+    chrome.storage.local.get('floatingBtnPosition', (result) => {
+      const pos = result.floatingBtnPosition || { bottom: 24, right: 24 };
+      applyFloatingBtnPosition(pos);
+    });
+
+    floatingBtn.addEventListener('mousedown', startFloatingBtnDrag);
     floatingBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      toggleSearchOverlay();
+      if (dragState.dragDistance < 4) {
+        toggleSearchOverlay();
+      }
     });
-    document.body.appendChild(floatingBtn);
+  }
+
+  function applyFloatingBtnPosition(pos) {
+    floatingBtn.style.top    = 'auto';
+    floatingBtn.style.left   = 'auto';
+    floatingBtn.style.right  = 'auto';
+    floatingBtn.style.bottom = 'auto';
+    if (pos.top    !== undefined) floatingBtn.style.top    = `${pos.top}px`;
+    if (pos.left   !== undefined) floatingBtn.style.left   = `${pos.left}px`;
+    if (pos.right  !== undefined) floatingBtn.style.right  = `${pos.right}px`;
+    if (pos.bottom !== undefined) floatingBtn.style.bottom = `${pos.bottom}px`;
+  }
+
+  function startFloatingBtnDrag(e) {
+    dragState.isDragging = true;
+    dragState.startX = e.clientX;
+    dragState.startY = e.clientY;
+    dragState.dragDistance = 0;
+    const btnRect = floatingBtn.getBoundingClientRect();
+    dragState.initialLeft = btnRect.left;
+    dragState.initialTop  = btnRect.top;
+    floatingBtn.style.transition = 'none';
+    document.addEventListener('mousemove', moveFloatingBtnDrag);
+    document.addEventListener('mouseup', endFloatingBtnDrag);
+  }
+
+  function moveFloatingBtnDrag(e) {
+    if (!dragState.isDragging) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    dragState.dragDistance = Math.sqrt(dx * dx + dy * dy);
+
+    const newLeft = dragState.initialLeft + dx;
+    const newTop  = dragState.initialTop  + dy;
+
+    floatingBtn.style.left   = `${newLeft}px`;
+    floatingBtn.style.top    = `${newTop}px`;
+    floatingBtn.style.right  = 'auto';
+    floatingBtn.style.bottom = 'auto';
+  }
+
+  function endFloatingBtnDrag(e) {
+    dragState.isDragging = false;
+    document.removeEventListener('mousemove', moveFloatingBtnDrag);
+    document.removeEventListener('mouseup', endFloatingBtnDrag);
+
+    const rect = floatingBtn.getBoundingClientRect();
+    const btnCenterX = rect.left + rect.width / 2;
+    const btnCenterY = rect.top + rect.height / 2;
+
+    const distToLeft = btnCenterX;
+    const distToRight = window.innerWidth - btnCenterX;
+    const distToTop = btnCenterY;
+    const distToBottom = window.innerHeight - btnCenterY;
+
+    const minDist = Math.min(distToLeft, distToRight, distToTop, distToBottom);
+    let snappedPos = {};
+
+    floatingBtn.style.transition = 'all 0.2s ease';
+
+    if (minDist === distToLeft) {
+      snappedPos = { left: 12, top: Math.max(12, Math.min(rect.top, window.innerHeight - rect.height - 12)) };
+    } else if (minDist === distToRight) {
+      snappedPos = { right: 12, top: Math.max(12, Math.min(rect.top, window.innerHeight - rect.height - 12)) };
+    } else if (minDist === distToTop) {
+      snappedPos = { top: 12, left: Math.max(12, Math.min(rect.left, window.innerWidth - rect.width - 12)) };
+    } else {
+      snappedPos = { bottom: 12, left: Math.max(12, Math.min(rect.left, window.innerWidth - rect.width - 12)) };
+    }
+
+    applyFloatingBtnPosition(snappedPos);
+    chrome.storage.local.set({ floatingBtnPosition: snappedPos });
   }
 
   // ── Search overlay (slides in from top on float-btn click) ───────
@@ -195,7 +296,12 @@
     const inIcon    = highlightIcon && highlightIcon.contains(e.target);
     const inOverlay = searchOverlay && searchOverlay.contains(e.target);
     const inFloat   = floatingBtn   && floatingBtn.contains(e.target);
-    if (!inPopup && !inIcon && !inOverlay && !inFloat) {
+    if (inOverlay) {
+      const inCard = searchOverlay.querySelector('.co-card')?.contains(e.target);
+      if (!inCard) closeSearchOverlay();
+      return;
+    }
+    if (!inPopup && !inIcon && !inFloat) {
       removeHighlightIcon();
       removeInlinePopup();
     }
@@ -240,7 +346,7 @@
     removeInlinePopup();
     const popup = document.createElement('div');
     popup.className = 'curious-dict-popup';
-    popup.style.top  = `${rect.bottom + window.scrollY + 8}px`;
+    popup.style.visibility = 'hidden';
     popup.style.left = `${rect.left + window.scrollX}px`;
 
     if (loading) {
@@ -281,10 +387,23 @@
     document.body.appendChild(popup);
     inlinePopup = popup;
 
-    // Keep inside viewport horizontally
+    // Measure popup height and check for vertical overflow
     const pr = popup.getBoundingClientRect();
+    const popupHeight = pr.height;
+    const viewportHeight = window.innerHeight;
+    const wordBottom = rect.bottom + window.scrollY;
+
+    if (wordBottom + popupHeight + 8 > viewportHeight) {
+      popup.style.top = `${rect.top + window.scrollY - popupHeight - 8}px`;
+    } else {
+      popup.style.top = `${wordBottom + 8}px`;
+    }
+
+    // Keep inside viewport horizontally
     const overflow = pr.right - window.innerWidth + 12;
     if (overflow > 0) popup.style.left = `${parseFloat(popup.style.left) - overflow}px`;
+
+    popup.style.visibility = 'visible';
 
     popup.querySelector('.cd-close')?.addEventListener('click', () => { removeInlinePopup(); removeHighlightIcon(); });
     popup.querySelector('.cd-audio')?.addEventListener('click', e => new Audio(e.currentTarget.dataset.audio).play().catch(() => {}));
@@ -294,14 +413,36 @@
   // ── Merriam-Webster API ──────────────────────────────────────────
   async function fetchDefinition(word) {
     try {
+      const { mwApiKey } = await chrome.storage.local.get('mwApiKey');
+      const key = mwApiKey || MW_API_KEY;
+      if (!key) {
+        showNoApiKeyWarning();
+        return null;
+      }
       const res = await fetch(
-        `https://www.dictionaryapi.com/api/v3/references/collegiate/json/${encodeURIComponent(word.toLowerCase())}?key=${MW_API_KEY}`
+        `https://www.dictionaryapi.com/api/v3/references/collegiate/json/${encodeURIComponent(word.toLowerCase())}?key=${key}`
       );
       if (!res.ok) throw new Error('bad response');
       return await res.json();
     } catch {
       return null;
     }
+  }
+
+  function showNoApiKeyWarning() {
+    if (document.querySelector('.curious-no-key-warning')) return;
+    const banner = document.createElement('div');
+    banner.className = 'curious-no-key-warning';
+    banner.style.cssText = `
+      position: fixed; bottom: 80px; right: 24px; z-index: 2147483647;
+      background: #b86a3a; color: #fff; padding: 10px 16px;
+      border-radius: 8px; font-family: sans-serif; font-size: 13px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2); cursor: pointer;
+    `;
+    banner.textContent = 'Curious: No API key set. Click to open settings.';
+    banner.addEventListener('click', () => chrome.runtime.openOptionsPage());
+    document.body.appendChild(banner);
+    setTimeout(() => banner.remove(), 5000);
   }
 
   function parseMW(entry, fallback) {

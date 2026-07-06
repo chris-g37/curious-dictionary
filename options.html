@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curious Dictionary Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="options-container">
+    <h1>Curious Dictionary Settings</h1>
+
+    <div class="settings-section">
+      <h2>API Key</h2>
+      <p class="section-note">Get your free key from <a href="https://www.dictionaryapi.com" target="_blank">dictionaryapi.com</a>. Paid keys are also supported.</p>
+      <label for="apiKey">Merriam-Webster API Key:</label>
+      <textarea id="apiKey" placeholder="Paste your API key here..." rows="3"></textarea>
+    </div>
+
+    <div class="settings-section">
+      <h2>Display</h2>
+      <label class="toggle-label">
+        <input type="checkbox" id="showFloatingIcon">
+        <span>Show floating 📖 button</span>
+      </label>
+    </div>
+
+    <div class="settings-section">
+      <h2>Keyboard Shortcut</h2>
+      <p class="section-note">Default: <code>Ctrl+Shift+Space</code> (Mac: <code>Cmd+Shift+Space</code>)</p>
+      <p class="section-note"><a href="chrome://extensions/shortcuts" target="_blank">Customize shortcuts →</a></p>
+    </div>
+
+    <div class="button-group">
+      <button id="saveBtn" class="save-btn">Save Settings</button>
+      <div id="status" class="status-message"></div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

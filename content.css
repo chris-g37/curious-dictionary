@@ -16,7 +16,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, all 0.2s ease;
   user-select: none;
 }
 
@@ -35,11 +35,14 @@
   top: 0;
   left: 0;
   right: 0;
+  bottom: 0;
   z-index: 2147483646;
   display: flex;
   justify-content: center;
+  align-items: flex-start;
   padding-top: 18px;
-  pointer-events: none;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.2);
 }
 
 .curious-overlay .co-card {
